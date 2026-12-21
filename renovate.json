@@ -1,6 +1,32 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:base"
+    "config:recommended",
+    "docker:pinDigests",
+    "helpers:pinGitHubActionDigests"
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Track the Ubuntu package version of tinyproxy pinned in the Dockerfile",
+      "managerFilePatterns": ["/^Dockerfile$/"],
+      "matchStrings": [
+        "#\\s*renovate:\\s*suite=(?<suite>\\S+)\\s+depName=(?<depName>\\S+)\\s+ARG \\S+_VERSION=\"(?<currentValue>[^\"]+)\""
+      ],
+      "datasourceTemplate": "deb",
+      "versioningTemplate": "deb"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "Look for tinyproxy in the release, updates and security pockets of the Ubuntu release the image is built from",
+      "matchDatasources": ["deb"],
+      "matchPackageNames": ["tinyproxy-bin"],
+      "registryUrls": [
+        "http://archive.ubuntu.com/ubuntu?suite=resolute&components=universe&binaryArch=amd64",
+        "http://archive.ubuntu.com/ubuntu?suite=resolute-updates&components=universe&binaryArch=amd64",
+        "http://archive.ubuntu.com/ubuntu?suite=resolute-security&components=universe&binaryArch=amd64"
+      ]
+    }
   ]
 }
